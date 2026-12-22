@@ -1,0 +1,10 @@
+# Image experiments stay local; publish only the assets used by the three studies.
+design-preview/images/*
+!design-preview/images/fashion-ai-dress.png
+!design-preview/images/form-study.svg
+.env
+.env.*
+!.env.example
+node_modules/
+.DS_Store
+Thumbs.db
