@@ -172,7 +172,7 @@
     });
     form.addEventListener('input', (event) => {
       if (fields.includes(event.target) && touched.has(event.target.name)) showError(event.target);
-      if (draft) { draft = ''; preview.hidden = true; copy.hidden = true; result.textContent = '내용이 변경되었습니다. 다시 확인해 주세요.'; }
+      if (draft) { draft = ''; preview.hidden = true; copy.hidden = true; result.classList.remove('is-success'); result.textContent = '내용이 변경되었습니다. 다시 확인해 주세요.'; }
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();

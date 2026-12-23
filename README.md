@@ -2,6 +2,8 @@
 
 ## 기능 구현 2단계 — JavaScript
 
+브라우저 검증과 증빙은 [2단계 검토 기록](docs/stage-2-review.md), 평가 항목별 현황은 [미션 체크리스트](docs/mission-checklist.md)에 있습니다. GitHub Actions도 배포 전에 JavaScript 문법과 핵심 동작 테스트를 실행합니다.
+
 디자인 승인 후 다크 모드와 localStorage, 모바일 메뉴, 스크롤 상단 버튼, 60px 네비게이션 스타일, 300px 상단 버튼 표시, threshold 0.2의 Intersection Observer, GitHub API, 문의 초안 검증을 연결했습니다. 아래 1단계 문서는 당시의 기록입니다.
 
 - `js/config.js`: GitHub 계정, 표시 수, 요청 시간 제한, 테마 저장 키.
