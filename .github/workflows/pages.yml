@@ -28,6 +28,8 @@ jobs:
         run: |
           mkdir -p _site/design-preview
           cp index.html _site/index.html
+          cp preview-mobile.html _site/preview-mobile.html
+          cp -R css _site/css
           cp design-preview/index.html _site/design-preview/index.html
           cp -R design-preview/css design-preview/js design-preview/images _site/design-preview/
       - uses: actions/upload-pages-artifact@v3
