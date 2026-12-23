@@ -2,6 +2,8 @@
 
 ## 본격 구현 1단계 — HTML · CSS
 
+실제 화면 검증과 현재 기능 범위는 [1단계 검토 기록](docs/stage-1-review.md)에 정리했습니다.
+
 루트 `index.html`은 확정된 화이트 × 실버 × 라임 디자인의 전체 웹사이트입니다. 배경 `#F7F7F4`, 실버 `#C4C8CE`, 라임 `#CDF34B`, 차콜 `#202020`을 사용합니다. 메인은 기존 `form-study.svg`를 참조하며, 원본을 변경하지 않고 CSS 흑백 처리로 실버 톤을 맞춥니다.
 
 - 전체 화면: https://heayounhwang.github.io/atelier-futura/
