@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1500" height="870" viewBox="0 0 1500 870">
+<title>ATELIER FUTURA — 은빛 조형물 색상 비교</title>
+<defs><symbol id="original-sculpture" viewBox="0 0 900 1100"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e2dfd5"/><stop offset="1" stop-color="#aaa99d"/></linearGradient><linearGradient id="metal" x1="0" x2="1" y1=".2" y2=".7"><stop stop-color="#454b45"/><stop offset=".22" stop-color="#c7cbbf"/><stop offset=".38" stop-color="#f0f0e5"/><stop offset=".56" stop-color="#858d83"/><stop offset=".75" stop-color="#e1e2d4"/><stop offset="1" stop-color="#545c54"/></linearGradient><linearGradient id="fold"><stop stop-color="#555e52"/><stop offset=".5" stop-color="#dce0d2"/><stop offset="1" stop-color="#8c9485"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="25"/></filter><filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".085"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter></defs><path fill="url(#bg)" d="M0 0h900v1100H0z"/><ellipse cx="475" cy="972" rx="240" ry="43" fill="#40473e" opacity=".32" filter="url(#shadow)"/><g filter="url(#grain)"><path d="M458 120C328 159 266 248 315 362c37 87 5 144-92 229-87 76-94 221 1 301 73 61 211 83 332 48 145-42 173-152 96-262-60-85-24-165 44-231 77-75 49-190-50-215-93-23-119-52-115-101-17-22-49-26-73-11Z" fill="url(#metal)"/><path d="M469 126c-142 151 43 203 88 294 55 110-194 203-218 343-19 110 45 164 173 187-210-1-315-81-267-206 41-105 245-214 243-309-3-108-177-170-19-309Z" fill="url(#fold)"/><path d="M491 129c-37 85 26 130 119 156 83 24 59 87-8 156-95 97-120 165-55 260 60 87 92 184-35 249 175-40 218-147 140-263-66-99-29-170 44-240 77-75 49-190-50-215-95-24-117-53-115-101Z" fill="url(#metal)"/><g fill="none" stroke="#f8faed" opacity=".38"><path d="M464 140C358 282 529 323 528 424S297 651 304 791s103 143 167 151"/><path d="M477 139C383 282 553 333 548 427S316 667 326 800s95 135 158 146"/><path d="M489 139c-78 144 89 190 80 290S338 683 350 809s89 130 144 139"/><path d="M602 297c123 67-82 164-88 295s166 232 37 335"/></g></g><g fill="none" stroke="#555c52" stroke-width="1" opacity=".35"><path d="M160 180h100m-50-50v100M695 870h75m-37-37v75"/><path d="M150 980h600" stroke-dasharray="3 7"/></g></symbol></defs>
+<style>text{font-family:Arial,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;fill:#22242a}.brand{font-size:16px;font-weight:bold}.nav{font-size:12px}.headline{font-size:43px;font-weight:bold;letter-spacing:-1.5px}.last{font-size:38px;letter-spacing:-1.4px}.small{font-size:11px;fill:#555a60}.kicker{font-size:13px;font-weight:bold}.info{fill:#4d5359;font-size:15px}.cta{font-size:14px;font-weight:bold}.label{font-size:19px;font-weight:bold}</style>
+<rect width="1500" height="870" fill="#e9e9e6"/>
+<text x="38" y="53" font-size="32" font-weight="bold">ATELIER FUTURA</text><text x="40" y="82" font-size="16" fill="#50565b">색상 비교 / Codex의 기존 은빛 조형물 · 동일 레이아웃</text>
+<g transform="translate(38 132)">
+<text class="label" y="-11">A안 | 아이보리 × 코발트 블루</text>
+<rect x="582" y="-28" width="22" height="22" fill="#f5f2eb"/><rect x="610" y="-28" width="22" height="22" fill="#2347dc"/><rect x="638" y="-28" width="22" height="22" fill="#c3c9d0"/><rect x="666" y="-28" width="22" height="22" fill="#22242a"/>
+<rect width="700" height="670" fill="#f5f2eb"/>
+<text class="brand" x="27" y="40">ATELIER FUTURA</text><text class="nav" x="421" y="40">ABOUT      THE LAB      CONTACT ↗</text><path d="M27 65H673" stroke="#bbbfc0"/>
+<use xlink:href="#original-sculpture" x="367" y="110" width="306" height="374"/><text class="small" x="367" y="505">Codex 제작 오리지널 조형 그래픽</text>
+<rect x="30" y="146" width="44" height="4" fill="#2347dc"/><text class="kicker" x="27" y="184" style="fill:#2347dc">FASHION × AI × BUSINESS</text>
+<text class="headline" x="27" y="245">DESIGNING</text><text class="headline" x="27" y="296" style="fill:#2347dc">NEW</text><text class="headline last" x="27" y="348">POSSIBILITIES.</text>
+<text class="info" x="27" y="394">패션의 전문성, AI로 확장하다.</text><text class="info" x="27" y="420">새로운 비즈니스를 향한 열린 실험실.</text>
+<rect x="30" y="446" width="218" height="44" fill="#2347dc"/><text class="cta" x="45" y="473" style="fill:#fff">EXPLORE THE LAB ↗</text>
+<path d="M27 617H673" stroke="#bbbfc0"/><text class="small" x="27" y="645">FASHION × AI × BUSINESS</text><text class="small" x="520" y="645">SCROLL TO EXPLORE ↓</text>
+</g>
+<g transform="translate(762 132)">
+<text class="label" y="-11">수정안 | 화이트 × 실버 × 라임</text>
+<rect x="582" y="-28" width="22" height="22" fill="#f7f7f4"/><rect x="610" y="-28" width="22" height="22" fill="#cdf34b"/><rect x="638" y="-28" width="22" height="22" fill="#c4c8ce"/><rect x="666" y="-28" width="22" height="22" fill="#22242a"/>
+<rect width="700" height="670" fill="#f7f7f4"/>
+<text class="brand" x="27" y="40">ATELIER FUTURA</text><text class="nav" x="421" y="40">ABOUT      THE LAB      CONTACT ↗</text><path d="M27 65H673" stroke="#bbbfc0"/>
+<use xlink:href="#original-sculpture" x="367" y="110" width="306" height="374"/><text class="small" x="367" y="505">Codex 제작 오리지널 조형 그래픽</text>
+<rect x="30" y="146" width="44" height="4" fill="#cdf34b"/><text class="kicker" x="27" y="184">FASHION × AI × BUSINESS</text>
+<text class="headline" x="27" y="245">DESIGNING</text><rect x="30" y="258" width="110" height="46" fill="#cdf34b"/><text class="headline" x="32" y="296">NEW</text><text class="headline last" x="27" y="348">POSSIBILITIES.</text>
+<text class="info" x="27" y="394">패션의 전문성, AI로 확장하다.</text><text class="info" x="27" y="420">새로운 비즈니스를 향한 열린 실험실.</text>
+<rect x="30" y="446" width="218" height="44" fill="#cdf34b"/><text class="cta" x="45" y="473">EXPLORE THE LAB ↗</text>
+<path d="M27 617H673" stroke="#bbbfc0"/><text class="small" x="27" y="645">FASHION × AI × BUSINESS</text><text class="small" x="520" y="645">SCROLL TO EXPLORE ↓</text>
+</g><text x="39" y="847" font-size="13" fill="#575c63">컬러 스터디 · 기존 Codex 원본 조형물 사용 · 실제 미션 웹사이트 미수정</text></svg>
