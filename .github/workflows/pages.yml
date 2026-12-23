@@ -30,6 +30,7 @@ jobs:
           cp index.html _site/index.html
           cp preview-mobile.html _site/preview-mobile.html
           cp -R css _site/css
+          cp -R js _site/js
           cp design-preview/index.html _site/design-preview/index.html
           cp -R design-preview/css design-preview/js design-preview/images _site/design-preview/
       - uses: actions/upload-pages-artifact@v3

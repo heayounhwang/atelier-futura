@@ -1,0 +1,79 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { validateField, makeDraft, loadRepositories } = require('../js/core.js');
+
+const response = (status, body, headers = {}) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  json: async () => body,
+  headers: { get: (name) => headers[name] ?? null },
+});
+
+test('required input, whitespace, invalid email and length limits', () => {
+  ['name', 'email', 'message'].forEach((field) => assert.ok(validateField(field, '   ')));
+  ['x', 'a@b', 'a b@example.com', 'a@@b.com'].forEach((email) => assert.ok(validateField('email', email)));
+  assert.equal(validateField('email', '  person+lab@example.com  '), '');
+  assert.equal(validateField('name', '패션 연구자'), '');
+  assert.ok(validateField('name', '가'.repeat(81)));
+  assert.ok(validateField('message', '가'.repeat(5001)));
+});
+
+test('draft keeps text intact and explicitly says it was not sent', () => {
+  const draft = makeDraft({ name: ' 방문자 ', email: 'a@b.com', message: '<img src=x onerror=alert(1)>', type: '' });
+  assert.ok(draft.includes('이름: 방문자'));
+  assert.ok(draft.includes('<img src=x onerror=alert(1)>'));
+  assert.ok(draft.includes('발송되지 않았습니다'));
+});
+
+test('GitHub fetch uses verified account endpoint and maps actual repository data', async () => {
+  let requested;
+  const repos = await loadRepositories(async (url) => {
+    requested = url;
+    return response(200, [{ name: 'real-repo', html_url: 'https://github.com/person/real-repo', description: '<script>bad</script>', language: 'JavaScript', updated_at: '2026-12-21T00:00:00Z' }]);
+  }, 'person');
+  assert.match(requested, /^https:\/\/api.github.com\/users\/person\/repos\?/);
+  assert.equal(repos[0].name, 'real-repo');
+  assert.equal(repos[0].description, '<script>bad</script>');
+});
+
+test('malicious URL, malformed repository and private repository are filtered', async () => {
+  const items = [
+    { name: 'bad', html_url: 'javascript:alert(1)' },
+    { name: 'bad', html_url: 'https://github.com.attacker.test/x' },
+    { name: 'bad', html_url: 'https://attacker@github.com/x' },
+    { name: 'private', private: true, html_url: 'https://github.com/p/x' },
+    null, { name: 'bad' },
+  ];
+  assert.deepEqual(await loadRepositories(async () => response(200, items), 'person'), []);
+});
+
+test('empty list is a valid distinct result', async () => {
+  assert.deepEqual(await loadRepositories(async () => response(200, []), 'person'), []);
+});
+
+for (const status of [403, 429, 404, 500]) {
+  test(`HTTP ${status} is surfaced with correct context`, async () => {
+    const reset = Math.floor(Date.now() / 1000) + 60;
+    await assert.rejects(loadRepositories(async () => response(status, {}, { 'x-ratelimit-reset': String(reset) }), 'person'), (error) => {
+      assert.equal(error.status, status);
+      if ([403, 429].includes(status)) assert.match(error.message, /제한/);
+      if (status === 404) assert.match(error.message, /계정/);
+      assert.equal(error.retryAt, reset * 1000);
+      return true;
+    });
+  });
+}
+
+test('network error and malformed successful response remain errors', async () => {
+  await assert.rejects(loadRepositories(async () => { throw new TypeError('offline'); }, 'person'), /offline/);
+  await assert.rejects(loadRepositories(async () => response(200, {}), 'person'), /형식/);
+});
+
+test('abort signal is forwarded so caller can enforce request timeout', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(loadRepositories(async (url, { signal }) => {
+    assert.equal(signal, controller.signal);
+    signal.throwIfAborted();
+  }, 'person', controller.signal), { name: 'AbortError' });
+});

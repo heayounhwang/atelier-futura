@@ -1,5 +1,20 @@
 # ATELIER FUTURA
 
+## 기능 구현 2단계 — JavaScript
+
+디자인 승인 후 다크 모드와 localStorage, 모바일 메뉴, 스크롤 상단 버튼, 60px 네비게이션 스타일, 300px 상단 버튼 표시, threshold 0.2의 Intersection Observer, GitHub API, 문의 초안 검증을 연결했습니다. 아래 1단계 문서는 당시의 기록입니다.
+
+- `js/config.js`: GitHub 계정, 표시 수, 요청 시간 제한, 테마 저장 키.
+- `js/core.js`: 입력 검증·초안 생성·GitHub 데이터 검사. Node 테스트에서도 사용합니다.
+- `js/main.js`: 이벤트 → 상태 변경 → DOM 화면 갱신.
+- `tests/core.test.cjs`: 입력 오류, API 정상/빈 목록/403/429/404/500/네트워크/형식/취소 및 URL 검사. `node --test tests/core.test.cjs`로 실행하며 외부 패키지가 필요 없습니다.
+
+GitHub 요청은 인증키 없이 `https://api.github.com/users/heayounhwang/repos`를 사용합니다. 실패 시 다른 기능은 유지되며 재시도 버튼과 GitHub 직접 링크를 제공합니다. 외부 문자열은 textContent로 표시하고 GitHub 이외의 저장소 링크를 거릅니다. innerHTML은 데이터 없이 목록을 비우는 데만 사용합니다.
+
+문의 폼은 입력 검증 후 복사 가능한 초안만 만듭니다. 이메일 발송·서버 저장·폼 데이터 localStorage 저장은 하지 않습니다. 성공 안내에도 실제로 발송되지 않았다고 명시합니다. 테마만 localStorage에 저장합니다.
+
+JavaScript가 없으면 기본 HTML 모바일 메뉴와 앵커, 본문은 유지됩니다. 폼은 비활성화되고 GitHub 직접 링크를 사용할 수 있습니다.
+
 ## 본격 구현 1단계 — HTML · CSS
 
 실제 화면 검증과 현재 기능 범위는 [1단계 검토 기록](docs/stage-1-review.md)에 정리했습니다.
