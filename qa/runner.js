@@ -1,0 +1,80 @@
+(() => {
+  const frame = document.querySelector('#fixture');
+  const results = document.querySelector('#results');
+  const summary = document.querySelector('#summary');
+  const button = document.querySelector('#run');
+  const scenarios = ['success', 'empty', 'retry-403', '429', '500', 'network', 'abort', 'storage-blocked', 'reduced-motion', 'no-observer'];
+  const labels = { success: '정상 렌더링·로딩·외부 문자열 안전 표시', empty: '빈 저장소 화면', 'retry-403': '403 오류 화면 → 재시도 → 정상 복구', '429': '429 요청 제한 화면', '500': '서버 오류 화면', network: '네트워크 오류 화면', abort: '요청 취소·시간초과 안내', 'storage-blocked': '저장소 접근 차단 시 테마와 폼 유지', 'reduced-motion': '모션 감소 JS 분기', 'no-observer': 'Observer 미지원 시 기본 기능 유지' };
+  const check = (condition, message) => { if (!condition) throw new Error(message); };
+  const waitFor = async (predicate) => {
+    const deadline = Date.now() + 8000;
+    while (Date.now() < deadline) { if (predicate()) return; await new Promise((resolve) => setTimeout(resolve, 30)); }
+    throw new Error('검증 대기 시간 초과');
+  };
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    results.replaceChildren();
+    summary.textContent = '실행 중…';
+    let passed = 0;
+    try {
+      const response = await fetch('../index.html', { cache: 'no-store' });
+      if (!response.ok) throw new Error('실제 HTML을 가져오지 못했습니다.');
+      const source = await response.text();
+      for (const scenario of scenarios) {
+        const row = document.createElement('li');
+        row.textContent = `${labels[scenario]} — 실행 중`;
+        results.append(row);
+        try {
+          frame.name = JSON.stringify({ scenario });
+          frame.srcdoc = source.replace('<head>', '<head><base href="../"><script src="qa/mocks.js"><\/script>');
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('iframe 로딩 시간 초과')), 8000);
+            frame.onload = () => { clearTimeout(timer); resolve(); };
+          });
+          const doc = frame.contentDocument;
+          await waitFor(() => doc.querySelector('#repo-grid')?.dataset.state === 'loading');
+          check(doc.querySelector('#repo-grid').getAttribute('aria-busy') === 'true', '로딩 aria-busy');
+          await waitFor(() => ['success', 'empty', 'error'].includes(doc.querySelector('#repo-grid').dataset.state));
+          const phase = doc.querySelector('#repo-grid').dataset.state;
+          if (scenario === 'empty') {
+            check(phase === 'empty' && doc.querySelectorAll('#repo-grid article').length === 0, '빈 목록 표시');
+            check(doc.querySelector('#repo-status').textContent.includes('없습니다'), '빈 목록 안내');
+          } else if (['retry-403', '429', '500', 'network', 'abort'].includes(scenario)) {
+            check(phase === 'error' && !doc.querySelector('#repo-retry').hidden, '오류와 재시도 표시');
+            if (['retry-403', '429'].includes(scenario)) check(doc.querySelector('#repo-status').textContent.includes('제한'), '제한 안내');
+            check(!doc.querySelector('fieldset').disabled, 'API 오류가 폼을 중단하지 않음');
+            const oldTheme = doc.documentElement.dataset.theme;
+            doc.querySelector('#theme-toggle').click();
+            check(oldTheme !== doc.documentElement.dataset.theme, 'API 오류 중 테마 변경');
+            if (scenario === 'retry-403') {
+              doc.querySelector('#repo-retry').click();
+              check(doc.querySelector('#repo-grid').dataset.state === 'loading', '재시도 로딩');
+              await waitFor(() => doc.querySelector('#repo-grid').dataset.state === 'success');
+              check(doc.querySelector('#repo-retry').hidden, '복구 후 재시도 숨김');
+            }
+          } else {
+            check(phase === 'success', '정상 결과');
+            check(doc.querySelectorAll('#repo-grid article').length === 1, '실제 카드 생성');
+            check(doc.querySelector('#repo-grid h3').textContent.startsWith('<img'), '외부 문자열 텍스트 유지');
+            check(!doc.querySelector('#repo-grid img, #repo-grid script'), '외부 코드가 DOM으로 실행되지 않음');
+          }
+          if (scenario === 'storage-blocked') {
+            const old = doc.documentElement.dataset.theme;
+            doc.querySelector('#theme-toggle').click();
+            check(old !== doc.documentElement.dataset.theme && !doc.querySelector('fieldset').disabled, '저장 차단 시 독립 동작');
+          }
+          if (['reduced-motion', 'no-observer'].includes(scenario)) {
+            check(doc.querySelectorAll('.reveal').length === 0, '진입 효과 생략');
+            doc.querySelector('.mobile-menu summary').click();
+            check(doc.querySelector('.mobile-menu').open, '기본 메뉴 유지');
+          }
+          check(frame.contentWindow.__qaErrors.length === 0, '미처리 브라우저 오류 없음');
+          row.className = 'pass'; row.textContent = `PASS — ${labels[scenario]}`; passed += 1;
+        } catch (error) { row.className = 'fail'; row.textContent = `FAIL — ${labels[scenario]}: ${error.message}`; }
+      }
+      summary.textContent = `${passed}/${scenarios.length} 통과`;
+      summary.dataset.complete = 'true'; summary.dataset.passed = String(passed);
+    } catch (error) { summary.textContent = `검증 실패: ${error.message}`; }
+    finally { button.disabled = false; }
+  });
+})();
