@@ -1,6 +1,11 @@
 // 이 파일은 qa 페이지의 iframe에만 삽입됩니다. 실제 홈페이지는 불러오지 않습니다.
 (() => {
-  const { scenario } = JSON.parse(window.name);
+  const scenario = document.documentElement.dataset.qaScenario;
+  new MutationObserver(() => {
+    if (document.querySelector('#repo-grid')?.dataset.state === 'loading') {
+      document.documentElement.dataset.qaLoadingObserved = 'true';
+    }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
   window.__qaErrors = [];
   window.addEventListener('error', (event) => window.__qaErrors.push(event.message));
   window.addEventListener('unhandledrejection', (event) => window.__qaErrors.push(String(event.reason)));

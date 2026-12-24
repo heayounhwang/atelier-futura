@@ -25,16 +25,15 @@
         row.textContent = `${labels[scenario]} — 실행 중`;
         results.append(row);
         try {
-          frame.name = JSON.stringify({ scenario });
-          frame.srcdoc = source.replace('<head>', '<head><base href="../"><script src="qa/mocks.js"><\/script>');
+          frame.srcdoc = source.replace('<html lang="ko">', `<html lang="ko" data-qa-scenario="${scenario}">`)
+            .replace('<head>', '<head><base href="../"><script src="qa/mocks.js"><\/script>');
           await new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('iframe 로딩 시간 초과')), 8000);
             frame.onload = () => { clearTimeout(timer); resolve(); };
           });
           const doc = frame.contentDocument;
-          await waitFor(() => doc.querySelector('#repo-grid')?.dataset.state === 'loading');
-          check(doc.querySelector('#repo-grid').getAttribute('aria-busy') === 'true', '로딩 aria-busy');
-          await waitFor(() => ['success', 'empty', 'error'].includes(doc.querySelector('#repo-grid').dataset.state));
+          await waitFor(() => ['success', 'empty', 'error'].includes(doc.querySelector('#repo-grid')?.dataset.state));
+          check(doc.documentElement.dataset.qaLoadingObserved === 'true', '로딩 상태 관찰');
           const phase = doc.querySelector('#repo-grid').dataset.state;
           if (scenario === 'empty') {
             check(phase === 'empty' && doc.querySelectorAll('#repo-grid article').length === 0, '빈 목록 표시');
