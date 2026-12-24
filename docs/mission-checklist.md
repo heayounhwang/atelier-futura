@@ -14,10 +14,10 @@
 | 모바일 햄버거 | JS 상태와 HTML 기본 대체 동작 구현 |
 | 부드러운 스크롤·상단 버튼·네비게이션 스타일 | 구현. 60px/300px 기준 |
 | Intersection Observer | threshold 0.2 구현. 진입 클래스 확인 |
-| 모션 감소 | CSS·JS 대응 구현. 브라우저 설정 변경 실측은 미완료 |
+| 모션 감소 | CSS·JS 대응 구현. QA의 모의 matchMedia 조건에서 JS 분기 통과. OS 설정 변경·실기기 실측은 미완료 |
 | 문의 필수값·이메일·필드 오류·제출 안내 | 브라우저 검증. 실제 발송 없이 초안 생성 |
 | GitHub fetch·async/await·try/catch | 실제 저장소 5개 렌더링 확인 |
-| 로딩·정상·빈 목록·오류·403/429·재시도 | 구현. 로딩/정상 브라우저 관찰, 예외 자동 모의 응답 검증. 재시도 오류 화면 통합 테스트 미완료 |
+| 로딩·정상·빈 목록·오류·403/429·재시도 | 실제 API 정상 확인 + QA 브라우저 모의 오류/빈 목록/403 후 재시도 복구 확인. stage-3-review 참조 |
 | 3개 이상 상태 흐름 | 테마·메뉴·API·폼·스크롤 |
 | 요구된 JS 문법과 DOM 메서드 | const/let, 화살표, 템플릿, 구조분해, map/forEach, querySelector/All, textContent, innerHTML, classList add/remove/toggle, click/submit/scroll/input, preventDefault |
 | 외부 데이터 안전 표시 | textContent 사용. innerHTML은 정적 빈 문자열만 사용. 링크는 https GitHub 호스트 검증 |
@@ -27,3 +27,5 @@
 | Chrome 및 실제 기기 | Chromium 기반 내장 브라우저 검증. 독립 설치 Chrome·실제 모바일 최종 확인 필요 |
 
 실행: `node --test tests/core.test.cjs` (추가 패키지 없음).
+
+추가 브라우저 검증: `/qa/`에서 10개 시나리오 실행. localStorage 차단과 Observer 미지원 시 기본 기능 유지도 통과했습니다. [추가 검증 기록](stage-3-review.md).

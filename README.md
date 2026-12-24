@@ -1,5 +1,9 @@
 # ATELIER FUTURA
 
+## 현재 검증 현황
+
+핵심 자동 테스트 11개와 [브라우저 예외 상태 검사](https://heayounhwang.github.io/atelier-futura/qa/) 10개를 통과했습니다. [추가 검증 결과와 남은 항목](docs/stage-3-review.md)을 확인하세요. `qa/`는 운영 홈페이지와 분리된 검증 페이지이며 실제 앱 코드를 모의 응답 환경에서 실행합니다. 파일을 수정하면 qa/index.html의 runner.js 버전과 qa/runner.js의 mocks.js 버전을 함께 올려 캐시 혼합을 방지하세요.
+
 ## 기능 구현 2단계 — JavaScript
 
 브라우저 검증과 증빙은 [2단계 검토 기록](docs/stage-2-review.md), 평가 항목별 현황은 [미션 체크리스트](docs/mission-checklist.md)에 있습니다. GitHub Actions도 배포 전에 JavaScript 문법과 핵심 동작 테스트를 실행합니다.
