@@ -26,12 +26,13 @@
         results.append(row);
         try {
           frame.srcdoc = source.replace('<html lang="ko">', `<html lang="ko" data-qa-scenario="${scenario}">`)
-            .replace('<head>', '<head><base href="../"><script src="qa/mocks.js"><\/script>');
+            .replace('<head>', '<head><base href="../"><script src="qa/mocks.js?v=3"><\/script>');
           await new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('iframe 로딩 시간 초과')), 8000);
             frame.onload = () => { clearTimeout(timer); resolve(); };
           });
           const doc = frame.contentDocument;
+          check(doc.documentElement.dataset.qaScenario === scenario && doc.documentElement.dataset.qaMockReady === scenario, '모의 조건 전달·로딩 확인');
           await waitFor(() => ['success', 'empty', 'error'].includes(doc.querySelector('#repo-grid')?.dataset.state));
           check(doc.documentElement.dataset.qaLoadingObserved === 'true', '로딩 상태 관찰');
           const phase = doc.querySelector('#repo-grid').dataset.state;

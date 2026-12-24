@@ -1,6 +1,7 @@
 // 이 파일은 qa 페이지의 iframe에만 삽입됩니다. 실제 홈페이지는 불러오지 않습니다.
 (() => {
   const scenario = document.documentElement.dataset.qaScenario;
+  document.documentElement.dataset.qaMockReady = scenario;
   new MutationObserver(() => {
     if (document.querySelector('#repo-grid')?.dataset.state === 'loading') {
       document.documentElement.dataset.qaLoadingObserved = 'true';
