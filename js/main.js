@@ -196,8 +196,38 @@
     });
   };
 
+  // HTML에는 모든 예시를 남겨 두고, JS가 켜진 경우 선택한 패널만 보여 줍니다.
+  const initAudience = () => {
+    const list = document.querySelector('.audience-tabs');
+    const tabs = [...list.querySelectorAll('button')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    const select = (index, focus = false) => {
+      tabs.forEach((tab, position) => {
+        const active = index === position;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[position].hidden = !active;
+      });
+      if (focus) tabs[index].focus();
+    };
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      panels[index].tabIndex = 0;
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', (event) => {
+        const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next !== undefined) { event.preventDefault(); select(next, true); }
+      });
+    });
+    select(0);
+    list.hidden = false;
+  };
+
   // 한 영역의 실패가 나머지 기능 초기화를 중단시키지 않게 분리합니다.
-  [initTheme, initMenu, initScroll, initContact, initProjects].forEach((initialize) => {
+  [initTheme, initMenu, initScroll, initContact, initProjects, initAudience].forEach((initialize) => {
     try { initialize(); } catch (error) { console.error('영역 초기화 실패:', error); }
   });
 })();
