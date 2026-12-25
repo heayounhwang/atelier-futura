@@ -385,6 +385,16 @@ node --test tests/core.test.cjs
 
 ### 화면 스크린샷
 
+#### 최신 모바일 화면
+
+현재 공개 사이트를 **390 × 844px 브라우저 뷰포트**에서 세로로 촬영했습니다. 저장된 JPG 파일은 촬영 도구의 출력 기준 **375 × 811px**입니다. 왼쪽은 첫 화면, 오른쪽은 SOLUTIONS에서 ‘쇼핑몰 운영자’를 선택한 상태입니다. 실제 휴대전화 촬영이 아닌 브라우저의 모바일 너비 검증 화면입니다. 홈페이지 디자인·기능 변경 없이 증빙 이미지만 추가했습니다.
+
+| 모바일 첫 화면 | 모바일 고객별 업무 안내 |
+| --- | --- |
+| ![390px 모바일 너비에서 촬영한 ATELIER FUTURA 첫 화면](docs/screenshots/final-mobile-home.jpg) | ![390px 모바일 너비에서 쇼핑몰 운영자 탭을 선택한 업무 안내](docs/screenshots/final-mobile-solutions.jpg) |
+
+#### 기존 데스크톱·다크 모드 증빙
+
 | 라이트 데스크톱 | 다크 데스크톱 |
 | --- | --- |
 | ![라이트 데스크톱](docs/screenshots/stage-2-light-desktop.jpg) | ![다크 데스크톱](docs/screenshots/stage-2-dark-desktop.jpg) |
