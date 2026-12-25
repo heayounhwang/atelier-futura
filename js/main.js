@@ -210,6 +210,10 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       if (sending) return;
+      if (sent) {
+        result.textContent = '이미 접수된 문의입니다. 새로운 문의는 입력 내용을 수정한 뒤 다시 확인해 주세요.';
+        return;
+      }
       fields.forEach((field) => touched.add(field.name));
       const valid = fields.map(showError).every(Boolean);
       if (!valid) {
@@ -227,7 +231,7 @@
     });
     copy.addEventListener('click', async () => {
       if (!draft) return;
-      try { await navigator.clipboard.writeText(draft); result.textContent = '문의 초안을 복사했습니다. 실제 발송은 되지 않았습니다.'; }
+      try { await navigator.clipboard.writeText(draft); result.textContent = sent ? '접수된 문의 내용을 복사했습니다. 추가 전송은 하지 않았습니다.' : '문의 초안을 복사했습니다. 실제 발송은 되지 않았습니다.'; }
       catch { result.textContent = '자동 복사를 사용할 수 없습니다. 아래 초안을 직접 선택해 복사해 주세요.'; preview.focus(); }
     });
     send.addEventListener('click', async () => {
@@ -248,6 +252,8 @@
       try {
         await sendContact(window.fetch.bind(window), SITE_CONFIG.contactEndpoint, values, controller.signal);
         sent = true;
+        draft = makeDraft(values).replace('※ 이 초안은 웹사이트에서 발송되지 않았습니다.', '※ 이 문의는 Formspree에 접수되었습니다. 수신함 도착 여부는 별도 확인이 필요합니다.');
+        preview.textContent = draft;
         result.classList.add('is-success');
         result.textContent = 'Formspree가 문의를 정상 접수했습니다. 수신함 도착 여부는 별도 확인이 필요합니다.';
       } catch (error) {

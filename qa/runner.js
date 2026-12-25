@@ -112,6 +112,9 @@
             check(doc.documentElement.dataset.qaContactCalls === '1', '전송 1회');
             if (scenario === 'contact-success') {
               check(doc.querySelector('#form-result').textContent.includes('정상 접수') && send.disabled, '접수 안내·재전송 차단');
+              check(doc.querySelector('#draft-preview').textContent.includes('Formspree에 접수되었습니다'), '접수 후 복사 내용의 상태 갱신');
+              form.requestSubmit();
+              check(doc.querySelector('#form-result').textContent.includes('이미 접수') && doc.documentElement.dataset.qaContactCalls === '1', '같은 초안의 중복 제출 방지');
             } else {
               check(!send.disabled && doc.querySelector('#message').value === '모의 전송 검사', '실패 후 재시도와 내용 보존');
               check(!doc.querySelector('#form-result').classList.contains('is-success'), '실패를 성공으로 표시하지 않음');
