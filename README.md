@@ -18,6 +18,24 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 
 대전코디세이 AI 올인원 교육과정의 개인 웹사이트 미션을 수행하면서, 과제 제출 이후에도 운영할 수 있는 구조를 목표로 제작했습니다. 현재 사이트는 소개·탐구 방향과 실제 개발 저장소를 제공하며, 아직 수행하지 않은 실험은 예정 상태로 표시합니다.
 
+## 보너스 과제 구현 현황
+
+미션 안내의 선택 과제 4개에 대응합니다. **현재 3개는 동작 확인, 실제 전송 1개는 코드 구현 후 서비스 연결 대기**입니다. 네이토 사전평가를 실행하지 않았습니다.
+
+| 과제 | 구현·근거 | 현재 상태 |
+| --- | --- | --- |
+| 언어별 프로젝트 필터 | `AppCore.filterRepositories()`의 `array.filter()`, `initProjects()`의 언어 버튼·선택 상태·재렌더링 | 구현·브라우저 확인 |
+| Hero 타이핑 | `initTyping()`에서 한글을 한 글자씩 표시. 약 1.3초 후 완료, 반복 없음. 스크린리더 원문 유지, 모션 감소 시 즉시 전체 표시 | 구현·브라우저 확인 |
+| 폼 실제 전송 | `sendContact()`의 Formspree POST와 `initContact()`의 동의·전송 중·접수·오류 처리 | **폼 주소 미연결. 실제 접수·메일 수신 미검증** |
+| 시스템 다크 모드 | `initTheme()`의 `matchMedia('(prefers-color-scheme: dark)')`, 저장 선택 우선 | 기존 구현·모의 OS 조건 재검증 |
+
+### 실제 이메일 연결에 필요한 마지막 설정
+
+1. [Formspree](https://formspree.io/)에서 본인 계정으로 폼을 만들고 수신 이메일을 확인합니다.
+2. 본인 폼의 `https://formspree.io/f/…` 주소를 `js/config.js`의 `contactEndpoint`에 입력합니다. 공개 폼 주소만 사용하며 비밀번호·비밀 API 키는 넣지 않습니다.
+3. 배포 후 본인이 테스트 문의를 보내 Formspree 접수와 실제 수신함 도착을 확인합니다. 그 전에는 실제 전송 과제를 완료로 표시하지 않습니다.
+
+라이브러리 없이 브라우저 `fetch`를 사용합니다. [Formspree 공식 안내](https://formspree.io/blog/formspree-ajax/)의 POST·JSON 응답 방식에 맞춰 `Accept: application/json`을 지정합니다. 429는 대기 안내, 서버 오류는 입력 보존, 네트워크 실패·시간초과는 접수 여부가 불확실하다고 안내합니다. [보너스 구현·검증 기록](docs/bonus-review.md)에 상세 범위를 기록했습니다.
 ## 웹사이트 구성
 
 | 영역 | 내용 |
@@ -29,7 +47,7 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 | PROJECTS | GitHub API에서 가져온 실제 공개 저장소 |
 | SOLUTIONS | 1인 창업가·쇼핑몰·소규모 브랜드별 AI 탐색 업무와 사람의 판단 구분 |
 | EDUCATION | 패션 교육, 향후 AI 활용 교육, 공동 연구·자문·협업 방향 |
-| CONTACT | 문의 내용 검증, 초안 생성과 복사. 실제 발송 기능 없음 |
+| CONTACT | 검증·초안·복사, Formspree 전송 코드. 현재 폼 주소 미연결 |
 | FOOTER | GitHub, 상단 이동, 기존 시안 비교 링크와 SNS 연동 예정 안내 |
 
 ## 주요 기능
@@ -40,6 +58,8 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 - **스크롤 인터랙션:** 부드러운 앵커 이동, 60px 초과 시 헤더 스타일 변경, 300px 초과 시 상단 이동 버튼 표시를 지원합니다.
 - **진입 애니메이션:** `IntersectionObserver`의 threshold 0.2로 제목과 카드를 관찰합니다. 모션 감소 설정과 Observer 미지원 상황을 고려했습니다.
 - **GitHub API:** `fetch`, `async/await`, `try/catch`로 로딩·성공·빈 목록·오류를 처리합니다. 403·429 요청 제한, 재시도 버튼과 GitHub 직접 링크를 제공합니다.
+- **언어별 필터:** 전체·실제 저장소 언어 버튼으로 목록을 좁힙니다. 필터 선택을 상태에 저장하고 추가 API 요청 없이 재렌더링합니다.
+- **타이핑 효과:** Hero 소개 문구를 한 번만 타이핑합니다. 모션 감소 설정에서는 원문을 즉시 표시합니다.
 - **문의 초안:** 이름·이메일·문의 내용의 필수값과 이메일 형식을 검사하고 필드 근처에 오류를 표시합니다. 유효한 입력은 복사 가능한 초안으로 만들며, 수정하면 다시 확인하도록 안내합니다.
 - **접근성과 안전한 표시:** 시맨틱 HTML, 이미지 alt, 연결된 label/id, 키보드 포커스, 상태 안내를 사용합니다. 외부 API 문자열은 `textContent`로 표시하고 링크의 HTTPS·GitHub 호스트를 검사합니다. `innerHTML`은 외부 데이터를 넣지 않고 목록을 비우는 용도로만 사용합니다.
 
@@ -50,9 +70,9 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 
 ### 문의 기능의 범위
 
-현재 문의 폼은 **입력 검증과 초안 작성·복사**만 지원합니다. 이메일을 보내거나 서버에 저장하지 않으며, 성공 메시지에도 실제 발송되지 않았다고 표시합니다. 폼 입력은 애플리케이션에서 `localStorage`에 저장하지 않고, 테마 설정만 저장합니다. JavaScript가 꺼져 있으면 폼은 비활성화됩니다.
+현재 설정은 Formspree 주소가 비어 있어 **입력 검증과 초안 작성·복사**만 활성화합니다. 이 상태에서는 이메일을 보내지 않고 초안 안내에도 미발송을 표시합니다. 전송 코드는 구현했으나 서비스 연결·실제 수신 검증은 아직 완료하지 않았습니다. 폼 입력은 애플리케이션에서 `localStorage`에 저장하지 않고, 테마 설정만 저장합니다. JavaScript가 꺼져 있으면 폼은 비활성화됩니다.
 
-실제 수신 연락처와 발송 서비스는 아직 연결하지 않았습니다. 확인되지 않은 연락처·SNS 주소·고객 후기·강의나 연구 성과는 작성하지 않았습니다.
+Formspree 폼 주소를 연결하면 초안 확인 → 전송 동의 → 문의 보내기 순서로 사용합니다. 전송 중 중복 요청을 막고 접수·서버 오류·연결 실패를 구분합니다. 서비스 접수 성공은 수신함 도착 보장과 다르다고 안내합니다. 실제 수신 연락처와 발송 서비스는 아직 연결하지 않았습니다. 확인되지 않은 연락처·SNS 주소·고객 후기·강의나 연구 성과는 작성하지 않았습니다.
 
 ## 디자인과 사용 기술
 
@@ -93,7 +113,7 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 | #11 | 비동기 처리 | [설명 #11](#criterion-11), `fetch`, `async/await`, `try/catch/finally` |
 | #12 | 배열 처리·카드 생성 | [설명 #12](#criterion-12), `filter`, `map`, `forEach`, `grid.append(...cards)` |
 | #13 | Flexbox·Grid 선택 | [설명 #13](#criterion-13), 내비게이션 Flexbox, 섹션·프로젝트 Grid |
-| #14 | STATE·렌더링 설계 | [설명 #14](#criterion-14), `{ phase, repositories, error }`, `render()` |
+| #14 | STATE·렌더링 설계 | [설명 #14](#criterion-14), `{ phase, repositories, error, language }`, `render()` |
 | #15 | 모바일 퍼스트 | [설명 #15](#criterion-15), 기본 단일 열 → min-width 단계적 확장 |
 
 <a id="criterion-1"></a>
@@ -106,7 +126,7 @@ Fashion × AI × Business — 패션 전문성과 창의성을 바탕으로 AI�
 
 ### #2 — 저장한 선택을 OS 시스템 테마보다 우선하는 이유
 
-근거: [js/main.js](js/main.js#L6)의 `initTheme()`, [js/config.js](js/config.js)의 `themeStorageKey: 'atelier-futura-theme'`입니다.
+근거: [js/main.js](js/main.js)의 `initTheme()`, [js/config.js](js/config.js)의 `themeStorageKey: 'atelier-futura-theme'`입니다.
 
 ```js
 let theme = ['light', 'dark'].includes(preference) ? preference : systemTheme.matches ? 'dark' : 'light';
@@ -118,7 +138,7 @@ let theme = ['light', 'dark'].includes(preference) ? preference : systemTheme.ma
 
 ### #3 — 메뉴·스크롤·상단 이동의 접근성과 모션 감소
 
-근거: [js/main.js](js/main.js#L32)의 `initMenu()`, `initScroll()`, [css/style.css](css/style.css#L51)의 `:focus-visible`과 `prefers-reduced-motion` 규칙입니다.
+근거: [js/main.js](js/main.js)의 `initMenu()`, `initScroll()`, [css/style.css](css/style.css#L51)의 `:focus-visible`과 `prefers-reduced-motion` 규칙입니다.
 
 - 모바일 메뉴는 HTML `details/summary`를 기반으로 하며 `setOpen(open)`에서 `menu.open`, `aria-expanded`, CSS 클래스를 함께 갱신합니다. 링크 선택·바깥 클릭·Escape·768px 이상 전환 시 닫힙니다. Escape로 닫으면 summary로 포커스를 돌려 키보드 사용자가 위치를 잃지 않게 합니다. 모든 닫기 경로가 강제로 포커스를 옮기는 것은 아닙니다.
 - 앵커 클릭 시 기본 이동을 `preventDefault()`로 제어하고 목적지에 `tabindex="-1"`을 설정해 포커스도 이동합니다. 화면만 움직이고 키보드 위치가 남는 문제를 줄이려는 설계입니다. 주소의 해시도 갱신합니다.
@@ -129,7 +149,7 @@ let theme = ['light', 'dark'].includes(preference) ? preference : systemTheme.ma
 
 ### #4 — API 오류별 안내와 재시도 기준
 
-근거: [js/core.js](js/core.js#L16)의 `loadRepositories()`, [js/main.js](js/main.js#L94)의 `initProjects()` 안 `request()`·`render()`입니다. 화면 안내를 통해 사용자가 기다릴지, 연결이나 계정을 확인할지, 직접 GitHub로 이동할지 선택할 수 있게 합니다.
+근거: [js/core.js](js/core.js)의 `loadRepositories()`, [js/main.js](js/main.js)의 `initProjects()` 안 `request()`·`render()`입니다. 화면 안내를 통해 사용자가 기다릴지, 연결이나 계정을 확인할지, 직접 GitHub로 이동할지 선택할 수 있게 합니다.
 
 | 조건 | 실제 처리·안내 | 다음 행동 |
 | --- | --- | --- |
@@ -146,7 +166,7 @@ let theme = ['light', 'dark'].includes(preference) ? preference : systemTheme.ma
 
 ### #5 — 오류를 입력칸 옆에 표시하고 첫 오류로 이동하는 이유
 
-근거: [js/core.js](js/core.js#L3)의 `validateField()`, [js/main.js](js/main.js#L153)의 `initContact()`와 `showError()`, [index.html](index.html)의 `.contact-form`입니다. 이름·이메일·내용은 공백을 제거한 뒤 필수값을 검사합니다. 이메일은 형식을, 이름·이메일·내용은 각각 80·254·5,000자 제한을 검사합니다.
+근거: [js/core.js](js/core.js)의 `validateField()`, [js/main.js](js/main.js)의 `initContact()`와 `showError()`, [index.html](index.html)의 `.contact-form`입니다. 이름·이메일·내용은 공백을 제거한 뒤 필수값을 검사합니다. 이메일은 형식을, 이름·이메일·내용은 각각 80·254·5,000자 제한을 검사합니다.
 
 ```js
 fields.find((field) => field.getAttribute('aria-invalid') === 'true').focus();
@@ -162,17 +182,17 @@ fields.find((field) => field.getAttribute('aria-invalid') === 'true').focus();
 | --- | --- | --- |
 | [index.html](index.html) | 의미·콘텐츠·폼·기본 접근성. `link`로 외부 CSS 연결 | 문구를 수정할 때 동작 코드를 건드리지 않기 위해 |
 | [css/style.css](css/style.css) | 색상·간격·Flexbox/Grid·반응형·상태별 모양 | 같은 HTML 구조로 테마와 화면 크기를 바꾸기 위해 |
-| [js/config.js](js/config.js) | `SITE_CONFIG`: 확인된 계정, 표시 수 6, 제한 12초, 저장 키 | 운영 설정을 한 곳에서 바꾸고 오타·중복을 줄이기 위해 |
+| [js/config.js](js/config.js) | `SITE_CONFIG`: 확인된 계정, 표시 수 6, 제한 12초, 저장 키와 선택적 전송 주소 | 운영 설정을 한 곳에서 바꾸고 오타·중복을 줄이기 위해 |
 | [js/core.js](js/core.js) | `AppCore`: 입력 검증·초안 생성·API 응답 검사 | DOM에 의존하지 않는 규칙을 브라우저와 Node 테스트가 공유하기 위해 |
 | [js/main.js](js/main.js) | 이벤트 등록·영역별 상태·DOM 렌더링 | 규칙과 실제 화면 조작을 분리해 고장 위치를 찾기 위해 |
 
-HTML에 `config.js → core.js → main.js` 순서로 `defer`를 지정했습니다. HTML 파싱을 막지 않고 DOM 구성이 끝난 뒤 순서대로 실행하므로 `main.js`가 설정·공용 함수·요소를 사용할 수 있습니다. Node는 검증 도구이며 방문자의 사이트 실행에는 필요하지 않습니다. 서버 전송·저장용 백엔드는 없습니다.
+HTML에 `config.js → core.js → main.js` 순서로 `defer`를 지정했습니다. HTML 파싱을 막지 않고 DOM 구성이 끝난 뒤 순서대로 실행하므로 `main.js`가 설정·공용 함수·요소를 사용할 수 있습니다. Node는 검증 도구이며 방문자의 사이트 실행에는 필요하지 않습니다. 직접 운영하는 백엔드는 없습니다. 실제 문의는 Formspree 주소를 연결했을 때만 외부 서비스가 처리하며, 현재는 미연결 상태입니다.
 
 <a id="criterion-7"></a>
 
 ### #7 — 시맨틱 HTML의 실제 적용 위치와 선택 이유
 
-근거: [index.html](index.html), 동적 프로젝트는 [js/main.js](js/main.js#L117)의 `node('article', '', 'project')`입니다. 단순히 모양이 같은 div를 반복하기보다 콘텐츠의 역할을 브라우저·보조기술·유지보수하는 사람이 이해하도록 구분했습니다.
+근거: [index.html](index.html), 동적 프로젝트는 [js/main.js](js/main.js)의 `node('article', '', 'project')`입니다. 단순히 모양이 같은 div를 반복하기보다 콘텐츠의 역할을 브라우저·보조기술·유지보수하는 사람이 이해하도록 구분했습니다.
 
 | 태그 | 실제 적용 위치 | 선택 이유 |
 | --- | --- | --- |
@@ -195,14 +215,14 @@ HTML에 `config.js → core.js → main.js` 순서로 `defer`를 지정했습니
 
 ### #9 — addEventListener와 이벤트 위임의 적용 범위
 
-근거: [js/main.js](js/main.js#L20)의 테마 click, `initMenu()`·`initScroll()`·`initContact()`·`initAudience()`의 이벤트 등록입니다. HTML의 `onclick="..."` 같은 인라인 이벤트 대신 JS에서 `addEventListener()`로 연결했습니다. HTML은 콘텐츠에 집중하고 동작을 함수별로 찾을 수 있어 수정·검증하기 쉽습니다. `onclick` 속성 하나를 덮어쓰는 방식과 달리 여러 리스너를 등록할 수 있고, `event`와 DOM 참조를 직접 전달받아 처리할 수 있습니다.
+근거: [js/main.js](js/main.js)의 테마 click, `initMenu()`·`initScroll()`·`initContact()`·`initAudience()`의 이벤트 등록입니다. HTML의 `onclick="..."` 같은 인라인 이벤트 대신 JS에서 `addEventListener()`로 연결했습니다. HTML은 콘텐츠에 집중하고 동작을 함수별로 찾을 수 있어 수정·검증하기 쉽습니다. `onclick` 속성 하나를 덮어쓰는 방식과 달리 여러 리스너를 등록할 수 있고, `event`와 DOM 참조를 직접 전달받아 처리할 수 있습니다.
 
 ```js
 form.addEventListener('input', (event) => {
   if (fields.includes(event.target) && touched.has(event.target.name)) showError(event.target);
 ```
 
-위 코드는 `initContact()`에서 **자식 입력 요소의 input 이벤트가 상위 form으로 전파되는 성질을 이용한 이벤트 위임**입니다. 상위 한 곳에서 입력 대상을 판별해 오류를 갱신하고, 문의 유형을 포함한 폼 입력이 바뀌면 기존 초안을 무효화합니다. 반면 blur는 각 필드에 직접 등록하고, 메뉴 링크·업무 탭도 개수가 작고 고정돼 개별 리스너를 사용합니다. 동적 저장소 카드는 기본 링크로 이동하므로 별도 카드 클릭 위임이 필요하지 않습니다. 모든 이벤트를 위임했다고 설명하지 않습니다. submit의 `preventDefault()`는 페이지 재로딩·기본 전송을 막고 로컬 검증과 초안 작성을 수행하려는 선택입니다.
+위 코드는 `initContact()`에서 **자식 입력 요소의 input 이벤트가 상위 form으로 전파되는 성질을 이용한 이벤트 위임**입니다. 상위 한 곳에서 입력 대상을 판별해 오류를 갱신하고, 문의 유형을 포함한 폼 입력이 바뀌면 기존 초안을 무효화합니다. 반면 blur는 각 필드에 직접 등록하고, 메뉴 링크·업무 탭도 개수가 작고 고정돼 개별 리스너를 사용합니다. 언어 필터는 상위 `#repo-filters`에 click 리스너 하나를 두고 `closest()`로 버튼을 찾는 이벤트 위임을 추가했습니다. 동적 저장소 카드는 기본 링크로 이동하므로 별도 카드 클릭 위임이 필요하지 않습니다. 모든 이벤트를 위임했다고 설명하지 않습니다. submit의 `preventDefault()`는 페이지 재로딩·기본 전송을 막고 로컬 검증과 초안 작성을 수행하려는 선택입니다.
 
 <a id="criterion-10"></a>
 
@@ -215,6 +235,7 @@ form.addEventListener('input', (event) => {
 | `initTheme()` / 테마 click | `theme`, `preference` 변경·저장 시도 | `render()`가 data-theme·버튼 문구·aria-pressed 변경 |
 | `initMenu()` / summary click·Escape | `setOpen()`에서 `menu.open` 변경 | 메뉴 표시·aria-expanded·클래스 변경, Escape 시 포커스 복귀 |
 | `initProjects()` / 초기 요청·재시도 click | `state.phase`: loading → success / empty / error | `render()`가 안내·카드·재시도 버튼·aria-busy 변경 |
+| `initProjects()` / 언어 필터 click | `state.language` 변경 | `filterRepositories()`로 필터 후 선택 버튼·카드·개수 안내 갱신 |
 | `initContact()` / blur·input·submit | `touched`, 검증 결과, `draft` 변경 | 필드 오류·첫 오류 포커스·초안·복사 버튼 표시 갱신 |
 | `initScroll()` / scroll | 현재 scrollY의 기준 초과 여부와 `scheduled` 갱신 예약 상태 | 헤더 클래스와 상단 버튼 hidden 변경 |
 | `initAudience()` / click·방향키 | `select(index)`의 선택 인덱스를 탭 속성에 반영 | aria-selected·tabIndex·패널 hidden 갱신 |
@@ -225,7 +246,7 @@ API의 상태 객체, 폼의 Set·문자열, 메뉴의 DOM open 속성 등 실�
 
 ### #11 — 비동기 API 처리와 성공·오류 분기를 나눈 이유
 
-근거: [js/core.js](js/core.js#L16)의 `loadRepositories(fetcher, username, signal)`와 [js/main.js](js/main.js#L135)의 `request()`입니다. 네트워크 응답은 즉시 오지 않으므로 `async/await`로 기다리는 동안에도 메뉴·테마·폼을 사용할 수 있게 합니다. `fetch`는 HTTP 오류만으로 자동 reject되지 않으므로 `response.ok`를 먼저 확인하고, JSON과 배열 여부·저장소 URL을 검사한 뒤 UI에 전달합니다. fetch 함수를 인자로 받도록 해 실제 API에 장애를 만들지 않고 테스트에서 응답을 바꿀 수 있습니다.
+근거: [js/core.js](js/core.js)의 `loadRepositories(fetcher, username, signal)`와 [js/main.js](js/main.js)의 `request()`입니다. 네트워크 응답은 즉시 오지 않으므로 `async/await`로 기다리는 동안에도 메뉴·테마·폼을 사용할 수 있게 합니다. `fetch`는 HTTP 오류만으로 자동 reject되지 않으므로 `response.ok`를 먼저 확인하고, JSON과 배열 여부·저장소 URL을 검사한 뒤 UI에 전달합니다. fetch 함수를 인자로 받도록 해 실제 API에 장애를 만들지 않고 테스트에서 응답을 바꿀 수 있습니다.
 
 `request()`는 시작할 때 loading 상태를 렌더링하고, `await` 결과를 최대 6개로 제한한 뒤 내용이 있으면 success, 없으면 empty로 바꿉니다. `catch`는 실패를 error 상태와 사용자 안내로 바꾸고, `finally`는 타이머를 정리하고 마지막 상태를 렌더링합니다. `AbortController`에 설정값 12초를 연결해 무한 대기를 피합니다. 요청 중 다시 요청하면 즉시 반환해 중복을 막습니다. 초기화 함수들도 각각 `try/catch`로 실행해 한 영역의 동기 초기화 실패가 다른 영역을 중단시키지 않게 했습니다. 이는 네트워크 요청 자체의 `try/catch`와 별도의 보호 범위입니다.
 
@@ -233,12 +254,12 @@ API의 상태 객체, 폼의 Set·문자열, 메뉴의 DOM open 속성 등 실�
 
 ### #12 — 배열 처리와 프로젝트 카드 렌더링 과정
 
-근거: [js/core.js](js/core.js#L33)의 필터·변환, [js/main.js](js/main.js#L117)의 카드 생성입니다.
+근거: [js/core.js](js/core.js)의 필터·변환, [js/main.js](js/main.js)의 카드 생성입니다.
 
 1. `filter()`로 비공개·잘못된 항목을 제외하고, 다음 `filter()`에서 HTTPS·정확한 github.com 호스트·인증정보 없는 URL만 통과시킵니다. 외부 링크를 무조건 신뢰하지 않기 위해서입니다.
 2. `map()`과 구조분해 할당으로 API의 `html_url`, `updated_at` 등을 내부의 `url`, `updatedAt` 필드로 변환합니다. 설명·언어가 없으면 대체 문구를 넣어 화면 처리를 단순하게 만듭니다.
 3. `request()`가 `slice(0, SITE_CONFIG.githubLimit)`로 표시 수를 제한합니다. 서버에는 updated 순서를 요청하며 별도 클라이언트 정렬은 하지 않습니다.
-4. `render()`의 `state.repositories.map(...)`은 저장소 하나당 `article`, 제목, 설명, 링크, 날짜를 만들고 카드 배열을 반환합니다. `grid.append(...cards)`가 실제 DOM에 추가합니다. 문자열은 `node()`의 `textContent`로 넣으며, `innerHTML = ''`은 목록 비우기에만 사용합니다.
+4. `render()`는 `filterRepositories(state.repositories, state.language)`로 선택 언어를 거른 후 `visible.map(...)`으로 저장소 하나당 `article`, 제목, 설명, 링크, 날짜를 만들고 카드 배열을 반환합니다. 필터는 이미 가져온 최대 6개 저장소에 적용하며 추가 API 요청은 하지 않습니다. `grid.append(...cards)`가 실제 DOM에 추가합니다. 문자열은 `node()`의 `textContent`로 넣으며, `innerHTML = ''`은 목록 비우기에만 사용합니다.
 5. `forEach()`는 반환 배열이 필요 없는 작업에 사용합니다. 예: 메뉴 링크의 이벤트 등록, Observer 요소 관찰, 폼 touched 설정, 업무 탭의 속성 갱신입니다. 폼에서는 `fields.map(showError).every(Boolean)`로 모든 필드에 오류를 표시한 뒤 전체 유효성을 판단합니다.
 
 <a id="criterion-13"></a>
@@ -273,16 +294,16 @@ API의 상태 객체, 폼의 Set·문자열, 메뉴의 DOM open 속성 등 실�
 
 ### #14 — STATE 객체의 구조·중앙화 범위·예측 가능한 렌더링
 
-근거: [js/main.js](js/main.js#L94)의 `initProjects()` 안 `state`, `request()`, `render()`입니다.
+근거: [js/main.js](js/main.js)의 `initProjects()` 안 `state`, `request()`, `render()`입니다.
 
 ```js
-let state = { phase: 'idle', repositories: [], error: '' };
+let state = { phase: 'idle', repositories: [], error: '', language: 'all' };
 // request()의 요청 시작과 성공 결과에서 사용하는 실제 대입
-state = { phase: 'loading', repositories: [], error: '' }; render();
-state = { phase: repositories.length ? 'success' : 'empty', repositories, error: '' };
+state = { phase: 'loading', repositories: [], error: '', language: 'all' }; render();
+state = { phase: repositories.length ? 'success' : 'empty', repositories, error: '', language: 'all' };
 ```
 
-`phase`는 idle·loading·success·empty·error 중 현재 단계, `repositories`는 검증·가공된 저장소 배열, `error`는 사용자에게 표시할 오류 문구입니다. **GitHub 영역의 연관 상태를 하나의 객체에 모으는 중앙화**로 목록·안내·버튼이 서로 다른 성공/오류 상태를 표시하는 일을 줄입니다. 사이트 전체를 관리하는 전역 `STATE` 객체나 별도 상태 관리 라이브러리는 사용하지 않습니다. 테마 등 독립 기능은 각 초기화 함수의 지역 상태로 분리합니다.
+`phase`는 idle·loading·success·empty·error 중 현재 단계, `repositories`는 검증·가공된 저장소 배열, `error`는 사용자에게 표시할 오류 문구, `language`는 선택한 언어 또는 전체를 뜻하는 `all`입니다. **GitHub 영역의 연관 상태를 하나의 객체에 모으는 중앙화**로 목록·안내·버튼이 서로 다른 성공/오류 상태를 표시하는 일을 줄입니다. 사이트 전체를 관리하는 전역 `STATE` 객체나 별도 상태 관리 라이브러리는 사용하지 않습니다. 테마 등 독립 기능은 각 초기화 함수의 지역 상태로 분리합니다.
 
 변경 흐름은 `이벤트/요청 완료 → state 대입 → render()`입니다. UI 코드를 요청 분기마다 반복하지 않고 `render()`가 상태를 읽어 `data-state`, `aria-busy`, 안내, 카드, 재시도 버튼을 결정합니다. 예를 들어 오류는 항상 카드 없이 오류 안내·재시도 버튼을, 성공은 저장소 카드와 개수 안내를 표시합니다. 새 요청은 이전 목록과 오류를 비우고 loading으로 시작합니다. 이처럼 같은 상태에서 같은 표시 규칙을 사용하면 동작을 예측하고 모의 응답으로 각 분기를 검증하기 쉽습니다. 자동 반응형 프레임워크가 아니므로 state 변경 뒤에는 명시적으로 `render()`를 호출합니다.
 
@@ -336,7 +357,7 @@ atelier-futura/
 | --- | --- |
 | 소개 문구·섹션·실제 프로필 정보 | `index.html` |
 | 색상·간격·글자·반응형 배치 | `css/style.css`의 `:root` 및 미디어 쿼리 |
-| GitHub 사용자명·표시 수·요청 제한 시간 | `js/config.js` |
+| GitHub 사용자명·표시 수·요청 제한 시간·Formspree 주소 | `js/config.js` |
 | 이벤트와 화면 동작 | `js/main.js` |
 | 입력 검증·API 데이터 규칙 | `js/core.js` |
 
@@ -348,7 +369,7 @@ https://api.github.com/users/{사용자명}/repos?sort=updated&per_page=100
 
 ## 테스트 및 평가 증빙
 
-이번 문서 보완에서 JavaScript 문법 검사 5개, 핵심 로직 11개, 프로젝트 내부 브라우저 시나리오 10개를 재실행해 통과했습니다. 15개 항목의 설명·코드 인용과 Markdown 내 로컬 링크·증빙 경로 60개도 대조했습니다. 네이토 사전평가는 실행하지 않았습니다. 세부 검증과 남은 한계는 위 「기술 선택 이유 및 설계 의도」 마지막의 최종 검증 문서에 정리했습니다.
+이전 문서 보완 시점에는 JavaScript 문법 검사 5개, 핵심 로직 11개, 프로젝트 내부 브라우저 시나리오 10개를 재실행해 통과했습니다. 15개 항목의 설명·코드 인용과 Markdown 내 로컬 링크·증빙 경로 60개도 대조했습니다. 네이토 사전평가는 실행하지 않았습니다. 세부 검증과 남은 한계는 위 「기술 선택 이유 및 설계 의도」 마지막의 최종 검증 문서에 정리했습니다.
 
 고객별 업무 탭과 예정 실험 기록의 최신 변경·확인 범위는 [콘텐츠 보완 검증 기록](docs/content-update-review.md)을 참고하세요.
 
@@ -360,11 +381,11 @@ Node.js가 설치된 환경에서 실행합니다. 추가 패키지는 필요 �
 node --test tests/core.test.cjs
 ```
 
-기존 검증 기록 기준 **11개 통과**입니다. 필수값·이메일·길이 제한, 미발송 초안, API 정상·빈 목록·403/429/404/500·네트워크 오류·잘못된 응답·취소 신호와 위험 URL을 확인했습니다.
+보너스 보완 후 최신 실행에서 **19개 통과**입니다. 필수값·이메일·길이 제한, 미발송 초안, API 정상·빈 목록·403/429/404/500·네트워크 오류·잘못된 응답·취소 신호와 위험 URL을 확인했습니다.
 
 ### 브라우저 검사
 
-[기능 검증 페이지](https://heayounhwang.github.io/atelier-futura/qa/)에서 **검증 시작**을 누르면 실제 홈페이지 코드를 독립된 iframe에 불러와 검사합니다. 기존 검증 기록 기준 **10개 통과**입니다.
+[기능 검증 페이지](https://heayounhwang.github.io/atelier-futura/qa/)에서 **검증 시작**을 누르면 실제 홈페이지 코드를 독립된 iframe에 불러와 검사합니다. 보너스 보완 후 최신 실행에서 **17개 통과**입니다. 기존 10개에 언어 필터·시스템 테마 우선순위·타이핑·문의 전송 모의 검사 7개를 추가했습니다.
 
 - 정상·로딩·빈 목록·서버 및 네트워크 오류 화면
 - 403 오류 → 재시도 → 정상 복구, 429 요청 제한 안내
@@ -395,6 +416,10 @@ node --test tests/core.test.cjs
 
 #### 기존 데스크톱·다크 모드 증빙
 
+보너스 추가 후 모바일 언어 필터 화면입니다. Python 선택 시 실제 공개 저장소 5개 중 2개를 표시한 상태를 촬영했습니다.
+
+![모바일 Python 프로젝트 필터](docs/screenshots/bonus-project-filter-mobile.jpg)
+
 | 라이트 데스크톱 | 다크 데스크톱 |
 | --- | --- |
 | ![라이트 데스크톱](docs/screenshots/stage-2-light-desktop.jpg) | ![다크 데스크톱](docs/screenshots/stage-2-dark-desktop.jpg) |
@@ -416,7 +441,7 @@ node --test tests/core.test.cjs
 - 공개 이름·프로필 사진·문의 이메일 확정 및 반영
 - 독립 설치 Chrome, 실제 휴대전화·태블릿에서 최종 확인
 - OS 모션 감소 및 실제 저장 정책 제한 환경에서 추가 확인
-- 문의 수신 경로 확정 후 실제 발송 기능과 개인정보 안내 검토
+- 문의 수신 경로 확정 후 Formspree 주소 연결·실제 수신 검증과 개인정보 안내 검토
 
 ### 장기 운영 방향
 

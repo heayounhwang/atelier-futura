@@ -41,6 +41,38 @@ const AppCore = (() => {
         updatedAt: updated_at, fork: Boolean(fork), archived: Boolean(archived),
       }));
   };
-  return { validateField, makeDraft, loadRepositories };
+  const filterRepositories = (repositories, language) =>
+    repositories.filter((repository) => language === 'all' || repository.language === language);
+
+  const isContactEndpoint = (endpoint) => {
+    try {
+      const url = new URL(endpoint);
+      return url.protocol === 'https:' && url.hostname === 'formspree.io' &&
+        /^\/f\/[a-zA-Z0-9]+$/.test(url.pathname) && !url.username && !url.password &&
+        !url.port && !url.search && !url.hash;
+    } catch { return false; }
+  };
+
+  const sendContact = async (fetcher, endpoint, values, signal) => {
+    if (!isContactEndpoint(endpoint)) throw new Error('문의 전송 주소가 설정되지 않았습니다.');
+    for (const name of ['name', 'email', 'message']) {
+      const error = validateField(name, values[name] || '');
+      if (error) throw new Error(error);
+    }
+    const response = await fetcher(endpoint, {
+      method: 'POST', signal,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: values.name.trim(), email: values.email.trim(),
+        type: values.type || '기타', message: values.message.trim() }),
+    });
+    if (!response.ok) {
+      const error = new Error(response.status === 429
+        ? '문의 요청이 제한되었습니다. 잠시 후 다시 시도해 주세요.'
+        : '전송을 완료하지 못했습니다. 입력 내용은 유지됩니다. 잠시 후 다시 시도해 주세요.');
+      error.status = response.status;
+      throw error;
+    }
+  };
+  return { validateField, makeDraft, loadRepositories, filterRepositories, isContactEndpoint, sendContact };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AppCore;

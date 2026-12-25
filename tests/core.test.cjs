@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { validateField, makeDraft, loadRepositories } = require('../js/core.js');
+const { validateField, makeDraft, loadRepositories, filterRepositories, isContactEndpoint, sendContact } = require('../js/core.js');
 
 const response = (status, body, headers = {}) => ({
   ok: status >= 200 && status < 300,
@@ -76,4 +76,52 @@ test('abort signal is forwarded so caller can enforce request timeout', async ()
     assert.equal(signal, controller.signal);
     signal.throwIfAborted();
   }, 'person', controller.signal), { name: 'AbortError' });
+});
+
+test('language filters preserve the source and include missing-language repositories', () => {
+  const items = [{ name: 'a', language: 'JavaScript' }, { name: 'b', language: 'Python' }, { name: 'c', language: '언어 정보 없음' }];
+  assert.equal(filterRepositories(items, 'all').length, 3);
+  assert.deepEqual(filterRepositories(items, 'Python').map(({ name }) => name), ['b']);
+  assert.equal(filterRepositories(items, 'Rust').length, 0);
+  assert.equal(filterRepositories(items, '언어 정보 없음')[0].name, 'c');
+  assert.equal(items.length, 3);
+});
+
+test('contact endpoint only allows clean HTTPS Formspree form URLs', () => {
+  assert.equal(isContactEndpoint('https://formspree.io/f/testform'), true);
+  ['', 'https://example.com/f/test', 'https://formspree.io.attacker.test/f/test', 'http://formspree.io/f/test', 'https://person@formspree.io/f/test', 'https://formspree.io/f/test?key=x'].forEach((url) => assert.equal(isContactEndpoint(url), false));
+});
+
+test('missing endpoint and invalid input never start a contact request', async () => {
+  let calls = 0;
+  const fetcher = async () => { calls++; return response(200, {}); };
+  const values = { name: '방문자', email: 'test@example.com', message: '내용' };
+  await assert.rejects(sendContact(fetcher, '', values));
+  await assert.rejects(sendContact(fetcher, 'https://formspree.io/f/testform', { ...values, email: 'invalid' }));
+  assert.equal(calls, 0);
+});
+
+test('contact request uses POST JSON, trimmed fields and the timeout signal', async () => {
+  const signal = new AbortController().signal;
+  await sendContact(async (url, options) => {
+    assert.equal(url, 'https://formspree.io/f/testform');
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers.Accept, 'application/json');
+    assert.equal(options.signal, signal);
+    assert.deepEqual(JSON.parse(options.body), { name: '방문자', email: 'test@example.com', type: '기타', message: '문의' });
+    return response(200, {});
+  }, 'https://formspree.io/f/testform', { name: ' 방문자 ', email: ' test@example.com ', message: ' 문의 ' }, signal);
+});
+
+for (const status of [422, 429, 500]) {
+  test(`contact HTTP ${status} is never reported as success`, async () => {
+    await assert.rejects(sendContact(async () => response(status, {}), 'https://formspree.io/f/testform', { name: '방문자', email: 'test@example.com', message: '문의' }), (error) => error.status === status);
+  });
+}
+
+test('contact connection failures and cancellation remain failures', async () => {
+  const values = { name: '방문자', email: 'test@example.com', message: '문의' };
+  await assert.rejects(sendContact(async () => { throw new TypeError('offline'); }, 'https://formspree.io/f/testform', values), /offline/);
+  const controller = new AbortController(); controller.abort();
+  await assert.rejects(sendContact(async (url, { signal }) => { signal.throwIfAborted(); }, 'https://formspree.io/f/testform', values, controller.signal), { name: 'AbortError' });
 });
